@@ -1,0 +1,216 @@
+import { create } from 'zustand';
+import {
+  api,
+  registerSessionExpiredHandler,
+  setApiAccessToken,
+  setApiBusinessId,
+} from '@/lib/api';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  isSuperAdmin: boolean;
+}
+
+export interface BusinessMembership {
+  membershipId: string;
+  businessId: string;
+  businessName: string;
+  businessType: string;
+  gstin: string | null;
+  subscriptionPlan: string;
+  roleName: string;
+  roleSlug: string;
+  permissions: string[];
+  isDefault: boolean;
+}
+
+export interface BusinessBranch {
+  id: string;
+  name: string;
+  code: string;
+  city: string | null;
+  isHeadquarters: boolean;
+}
+
+interface AuthState {
+  user: AuthUser | null;
+  memberships: BusinessMembership[];
+  activeBusinessId: string | null;
+  branches: BusinessBranch[];
+  activeBranchId: string;
+  isBootstrapping: boolean;
+  isAuthenticated: boolean;
+  bootstrapSession: () => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  register: (payload: {
+    name: string;
+    email: string;
+    phone?: string;
+    password: string;
+    businessName: string;
+    businessType: string;
+    gstin?: string;
+  }) => Promise<void>;
+  logout: () => Promise<void>;
+  switchBusiness: (businessId: string) => Promise<void>;
+  setActiveBranchId: (branchId: string) => void;
+  fetchBranches: (businessId: string) => Promise<void>;
+  createBusiness: (payload: {
+    name: string;
+    businessType: string;
+    gstin?: string;
+    city?: string;
+  }) => Promise<void>;
+  clearAuth: () => void;
+}
+
+function pickDefaultBusinessId(memberships: BusinessMembership[]): string | null {
+  const def = memberships.find((m) => m.isDefault) ?? memberships[0];
+  return def ? def.businessId : null;
+}
+
+export const useAuthStore = create<AuthState>((set, get) => {
+  const clearAuth = () => {
+    setApiAccessToken(null);
+    setApiBusinessId(null);
+    set({
+      user: null,
+      memberships: [],
+      activeBusinessId: null,
+      branches: [],
+      activeBranchId: 'all',
+      isAuthenticated: false,
+      isBootstrapping: false,
+    });
+  };
+
+  registerSessionExpiredHandler(clearAuth);
+
+  return {
+    user: null,
+    memberships: [],
+    activeBusinessId: null,
+    branches: [],
+    activeBranchId: 'all',
+    isBootstrapping: true,
+    isAuthenticated: false,
+    clearAuth,
+
+    setActiveBranchId: (branchId) => set({ activeBranchId: branchId }),
+
+    fetchBranches: async (businessId) => {
+      try {
+        const res = await api.get(`/businesses/${businessId}/branches`);
+        const branches = (res.data?.data?.branches ?? []) as BusinessBranch[];
+        set({ branches, activeBranchId: 'all' });
+      } catch {
+        set({ branches: [], activeBranchId: 'all' });
+      }
+    },
+
+    bootstrapSession: async () => {
+      try {
+        const res = await api.post('/auth/refresh');
+        const { accessToken, user, memberships } = res.data.data as {
+          accessToken: string;
+          user: AuthUser;
+          memberships: BusinessMembership[];
+        };
+        const activeId = pickDefaultBusinessId(memberships);
+        setApiAccessToken(accessToken);
+        setApiBusinessId(activeId);
+        set({
+          user,
+          memberships,
+          activeBusinessId: activeId,
+          isAuthenticated: true,
+          isBootstrapping: false,
+        });
+        if (activeId) {
+          await get().fetchBranches(activeId);
+        }
+      } catch {
+        clearAuth();
+      }
+    },
+
+    login: async (email, password) => {
+      const res = await api.post('/auth/login', { email, password });
+      const { accessToken, user, memberships } = res.data.data as {
+        accessToken: string;
+        user: AuthUser;
+        memberships: BusinessMembership[];
+      };
+      const activeId = pickDefaultBusinessId(memberships);
+      setApiAccessToken(accessToken);
+      setApiBusinessId(activeId);
+      set({
+        user,
+        memberships,
+        activeBusinessId: activeId,
+        isAuthenticated: true,
+        isBootstrapping: false,
+      });
+      if (activeId) {
+        await get().fetchBranches(activeId);
+      }
+    },
+
+    register: async (payload) => {
+      const res = await api.post('/auth/register', payload);
+      const { accessToken, user, memberships } = res.data.data as {
+        accessToken: string;
+        user: AuthUser;
+        memberships: BusinessMembership[];
+      };
+      const activeId = pickDefaultBusinessId(memberships);
+      setApiAccessToken(accessToken);
+      setApiBusinessId(activeId);
+      set({
+        user,
+        memberships,
+        activeBusinessId: activeId,
+        isAuthenticated: true,
+        isBootstrapping: false,
+      });
+      if (activeId) {
+        await get().fetchBranches(activeId);
+      }
+    },
+
+    logout: async () => {
+      try {
+        await api.post('/auth/logout');
+      } finally {
+        clearAuth();
+      }
+    },
+
+    switchBusiness: async (businessId) => {
+      await api.post(`/businesses/${businessId}/switch`);
+      setApiBusinessId(businessId);
+      set({
+        activeBusinessId: businessId,
+        memberships: get().memberships.map((m) => ({
+          ...m,
+          isDefault: m.businessId === businessId,
+        })),
+      });
+      await get().fetchBranches(businessId);
+    },
+
+    createBusiness: async (payload) => {
+      const res = await api.post('/businesses', payload);
+      const { created, businesses } = res.data.data as {
+        created: { business: { id: string } };
+        businesses: BusinessMembership[];
+      };
+      const newId = created.business.id;
+      await get().switchBusiness(newId);
+      set({ memberships: businesses });
+    },
+  };
+});
