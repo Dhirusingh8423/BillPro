@@ -63,6 +63,18 @@ export function createApp(): Express {
 
   app.use(requestLogger);
 
+  app.get('/', (_req, res) => {
+    const dbReady = mongoose.connection.readyState === 1;
+    res.status(200).json({
+      success: true,
+      data: {
+        service: 'billpro-api',
+        status: dbReady ? 'healthy' : 'degraded',
+        health: '/api/v1/health',
+      },
+    });
+  });
+
   app.get('/api/v1/health', (_req, res) => {
     const dbReady = mongoose.connection.readyState === 1;
     res.status(dbReady ? 200 : 503).json({
