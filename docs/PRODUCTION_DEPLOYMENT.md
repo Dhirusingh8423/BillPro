@@ -45,12 +45,12 @@ This guide covers deploying **BillPro** across **MongoDB Atlas** (database), **R
 ### A. MongoDB Atlas Setup
 1. Create an **M10+** (or M0/M2 for staging; replica set is enabled by default on Atlas) cluster in the region closest to your Render service (e.g. Mumbai `ap-south-1`).
 2. Create a dedicated database user with `readWrite` privileges on the `billpro` database only.
-3. Configure Network Access (allow Render outbound IPs or VPC peering).
-4. Copy the `mongodb+srv://` URI with `retryWrites=true&w=majority`.
+3. Configure **Network Access**: Add `0.0.0.0/0` (Allow Access From Anywhere) for Render's dynamic outbound IPs, or configure VPC peering / Render static outbound IPs.
+4. Copy the `mongodb+srv://` URI with `retryWrites=true&w=majority` (if your password contains `@` or special characters, URL-encode them, e.g. `@` -> `%40`).
 
 ### B. Render Backend Deployment
-1. Connect your repository to Render using `render.yaml` (Blueprint) or create a Web Service with `rootDir: backend`.
-2. Set `buildCommand`: `npm ci && npm run build` and `startCommand`: `npm run start`.
+1. Connect your repository to Render using `render.yaml` (Blueprint) or create a Web Service with **Root Directory** = `backend`.
+2. Set **Build Command** = `npm ci && npm run build` and **Start Command** = `npm run start` (do **not** use `yarn` or `npm run dev`).
 3. Configure all secret environment variables (`MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `BILLING_WEBHOOK_SECRET`, `CORS_ORIGIN`).
 4. Verify HTTPS and health check at `GET https://<your-api-domain>/api/v1/health` (must return `200` with `"status": "healthy"`).
 
