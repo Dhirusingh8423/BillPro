@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Button, Input, toast } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -21,6 +21,7 @@ export function LoginPage() {
   const location = useLocation();
   const login = useAuthStore((s) => s.login);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -69,6 +70,8 @@ export function LoginPage() {
           label="Work Email"
           type="email"
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           placeholder="owner@yourbusiness.in"
           leftIcon={<Mail className="h-4 w-4" />}
           error={errors.email?.message}
@@ -77,10 +80,20 @@ export function LoginPage() {
 
         <Input
           label="Password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="••••••••"
           leftIcon={<Lock className="h-4 w-4" />}
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-bp-text-secondary hover:bg-bp-surface-subtle hover:text-bp-text focus:outline-none focus:ring-2 focus:ring-bp-primary/30 cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
           error={errors.password?.message}
           {...register('password')}
         />

@@ -89,6 +89,18 @@ html {
   color: var(--bp-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
 }
 
 ::selection {

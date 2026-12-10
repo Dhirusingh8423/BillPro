@@ -196,7 +196,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-bp-bg text-bp-text flex flex-col md:flex-row">
+    <div className="min-h-dvh bg-bp-bg text-bp-text flex flex-col md:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-bp-border bg-bp-surface z-30">
         <div className="flex h-16 items-center justify-between px-5 border-b border-bp-border shrink-0">
@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 md:pl-64 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-bp-border bg-bp-surface/85 px-4 sm:px-6 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 sm:gap-3 border-b border-bp-border bg-bp-surface/85 px-3 sm:px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <IconButton
               variant="ghost"
@@ -292,13 +292,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* Right Navbar Controls: Sync Status, Install PWA, Business Switcher, Branch Selector, Theme, Notifications, Profile */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Offline / Sync Status Pill */}
             <button
               type="button"
               onClick={() => setSyncDrawerOpen(true)}
+              aria-label={`Sync status: ${isOnline ? 'Online' : 'Offline'}`}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold cursor-pointer',
+                'inline-flex h-9 items-center gap-1.5 rounded-full border px-2 sm:px-2.5 text-xs font-semibold cursor-pointer',
                 !isOnline
                   ? 'border-bp-warning bg-bp-warning-soft text-bp-warning'
                   : drafts.length > 0
@@ -331,17 +332,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                   setProfileMenuOpen(false);
                   setNotificationsOpen(false);
                 }}
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-bp-border bg-bp-surface px-3 text-xs font-semibold text-bp-text hover:border-bp-border-strong cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-full border border-bp-border bg-bp-surface px-2.5 sm:px-3 text-xs font-semibold text-bp-text hover:border-bp-border-strong cursor-pointer"
               >
                 <Building2 className="h-3.5 w-3.5 text-bp-primary shrink-0" />
-                <span className="max-w-[110px] sm:max-w-[150px] truncate">
+                <span className="max-w-[72px] sm:max-w-[150px] truncate">
                   {activeBusiness?.businessName ?? 'Business'}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-bp-text-secondary" />
+                <ChevronDown className="h-3.5 w-3.5 text-bp-text-secondary shrink-0" />
               </button>
 
               {businessMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-[18px] border border-bp-border bg-bp-surface p-2 shadow-[var(--bp-shadow-lg)] z-40">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-[18px] border border-bp-border bg-bp-surface p-2 shadow-[var(--bp-shadow-lg)] z-40">
                   <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-bp-text-muted">
                     Switch Business
                   </p>
@@ -402,6 +403,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <IconButton
               variant="default"
               size="sm"
+              className="hidden sm:inline-flex"
               aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               onClick={toggleMode}
             >
@@ -409,7 +411,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </IconButton>
 
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <IconButton
                 variant="default"
                 size="sm"
@@ -423,7 +425,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Bell className="h-4 w-4" />
               </IconButton>
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-[18px] border border-bp-border bg-bp-surface p-3 shadow-[var(--bp-shadow-lg)] z-40">
+                <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-[18px] border border-bp-border bg-bp-surface p-3 shadow-[var(--bp-shadow-lg)] z-40">
                   <p className="text-xs font-bold text-bp-text mb-2">Notifications</p>
                   <p className="rounded-xl bg-bp-surface-subtle p-3 text-xs text-bp-text-secondary">
                     Real-time alerts for low stock and payment reminders appear on your Overview dashboard.
@@ -447,7 +449,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {initials}
               </button>
               {profileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-[18px] border border-bp-border bg-bp-surface p-2 shadow-[var(--bp-shadow-lg)] z-40">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-[18px] border border-bp-border bg-bp-surface p-2 shadow-[var(--bp-shadow-lg)] z-40">
                   <div className="px-2.5 py-2 border-b border-bp-border">
                     <p className="truncate text-xs font-bold text-bp-text">{user?.name}</p>
                     <p className="truncate text-[11px] text-bp-text-secondary">{user?.email}</p>
@@ -483,7 +485,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Page Viewport */}
         <main
           className={cn(
-            'flex-1 pb-24 md:pb-8',
+            'flex-1 min-w-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8',
             isPos ? 'p-3 sm:p-4 lg:p-5' : 'p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto',
           )}
         >
@@ -494,7 +496,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden items-center justify-around border-t border-bp-border bg-bp-surface/95 px-2 py-1.5 backdrop-blur-md"
+        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden items-center justify-around border-t border-bp-border bg-bp-surface/95 px-1 sm:px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur-md"
       >
         {mobileBottomItems.map((item) => {
           const Icon = item.icon;
@@ -505,13 +507,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-colors',
+                  'flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-colors min-w-0',
                   isActive ? 'text-bp-primary' : 'text-bp-text-secondary',
                 )
               }
             >
-              <Icon className="h-4 w-4" />
-              <span>{item.shortLabel}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{item.shortLabel}</span>
             </NavLink>
           );
         })}
@@ -524,7 +526,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="fixed inset-0 bg-[#0E0D16]/55 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-72 flex-col bg-bp-surface border-r border-bp-border p-4 overflow-y-auto">
+          <div className="relative z-10 flex h-full w-[82vw] max-w-72 flex-col bg-bp-surface border-r border-bp-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-bp-border">
               <BillProLogo />
               <IconButton
@@ -558,6 +560,28 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
 
             <nav className="mt-4 flex-1">{renderNavGroups(() => setMobileMenuOpen(false))}</nav>
+
+            <div className="mt-4 pt-3 border-t border-bp-border flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={toggleMode}
+                className="inline-flex items-center gap-2 rounded-xl border border-bp-border bg-bp-surface-subtle/70 px-3 py-2 text-xs font-semibold text-bp-text cursor-pointer"
+              >
+                {mode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                <span>{mode === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void logout();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-bp-danger hover:bg-bp-danger-soft/50 cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -54,13 +54,13 @@ export function Modal({
       <div
         className={cn(
           'relative z-10 w-full rounded-t-[24px] sm:rounded-[24px] border border-bp-border bg-bp-surface shadow-[var(--bp-shadow-lg)] bp-animate-in',
-          'max-h-[90vh] flex flex-col overflow-hidden',
+          'max-h-[90dvh] flex flex-col overflow-hidden',
           modalSizes[size],
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-bp-border px-6 py-4">
-          <div>
-            <h2 id="modal-title" className="font-display text-lg font-bold text-bp-text">
+        <div className="flex items-start justify-between gap-3 border-b border-bp-border px-4 sm:px-6 py-4">
+          <div className="min-w-0">
+            <h2 id="modal-title" className="font-display text-base sm:text-lg font-bold text-bp-text">
               {title}
             </h2>
             {description && <p className="mt-0.5 text-xs text-bp-text-secondary">{description}</p>}
@@ -69,9 +69,9 @@ export function Modal({
             <X className="h-4 w-4" />
           </IconButton>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2.5 border-t border-bp-border bg-bp-surface-subtle/50 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-bp-border bg-bp-surface-subtle/50 px-4 sm:px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
             {footer}
           </div>
         )}
@@ -123,9 +123,9 @@ export function Drawer({
           side === 'right' ? 'ml-auto border-l' : 'mr-auto border-r',
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-bp-border px-6 py-4">
-          <div>
-            <h2 id="drawer-title" className="font-display text-lg font-bold text-bp-text">
+        <div className="flex items-start justify-between gap-3 border-b border-bp-border px-4 sm:px-6 py-4">
+          <div className="min-w-0">
+            <h2 id="drawer-title" className="font-display text-base sm:text-lg font-bold text-bp-text">
               {title}
             </h2>
             {description && <p className="mt-0.5 text-xs text-bp-text-secondary">{description}</p>}
@@ -134,9 +134,9 @@ export function Drawer({
             <X className="h-4 w-4" />
           </IconButton>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2.5 border-t border-bp-border bg-bp-surface-subtle/50 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-bp-border bg-bp-surface-subtle/50 px-4 sm:px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
             {footer}
           </div>
         )}

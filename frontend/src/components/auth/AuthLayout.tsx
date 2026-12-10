@@ -14,7 +14,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
   const { mode, toggleMode } = useThemeStore();
 
   return (
-    <div className="min-h-screen bg-bp-bg text-bp-text grid lg:grid-cols-12">
+    <div className="min-h-dvh bg-bp-bg text-bp-text grid lg:grid-cols-12 overflow-x-clip">
       {/* Left Brand Showcase (Desktop) */}
       <div
         className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 text-white relative overflow-hidden"
@@ -68,9 +68,9 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
       </div>
 
       {/* Right Form Panel */}
-      <div className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-12">
-        <div className="flex items-center justify-between">
-          <div className="lg:hidden">
+      <div className="lg:col-span-7 min-w-0 flex flex-col justify-between p-4 sm:p-8 lg:p-12 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="lg:hidden min-w-0">
             <BillProLogo />
           </div>
           <div className="hidden lg:block" />
@@ -84,19 +84,19 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           </IconButton>
         </div>
 
-        <div className="mx-auto w-full max-w-md py-8">
-          <div className="mb-6">
+        <div className="mx-auto w-full max-w-md py-5 sm:py-8">
+          <div className="mb-5 sm:mb-6">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-bp-text">
               {title}
             </h1>
             <p className="mt-1.5 text-sm text-bp-text-secondary">{subtitle}</p>
           </div>
 
-          <div className="rounded-[24px] border border-bp-border bg-bp-surface p-6 sm:p-7 shadow-[var(--bp-shadow-md)]">
+          <div className="rounded-[20px] sm:rounded-[24px] border border-bp-border bg-bp-surface p-5 sm:p-7 shadow-[var(--bp-shadow-md)]">
             {children}
           </div>
 
-          {footer && <div className="mt-6 text-center text-sm text-bp-text-secondary">{footer}</div>}
+          {footer && <div className="mt-5 sm:mt-6 text-center text-sm text-bp-text-secondary">{footer}</div>}
         </div>
 
         <p className="text-center text-xs text-bp-text-muted">

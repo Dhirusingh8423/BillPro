@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Building2, Lock, Mail, Phone, User } from 'lucide-react';
+import { Building2, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
 import { Button, Input, Select, toast } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -35,6 +35,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const registerUser = useAuthStore((s) => s.register);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -117,9 +118,20 @@ export function RegisterPage() {
 
         <Input
           label="Password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
           placeholder="Min 8 chars, 1 uppercase, 1 number"
           leftIcon={<Lock className="h-4 w-4" />}
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-bp-text-secondary hover:bg-bp-surface-subtle hover:text-bp-text focus:outline-none focus:ring-2 focus:ring-bp-primary/30 cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
           required
           error={errors.password?.message}
           {...register('password')}
