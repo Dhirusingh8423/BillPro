@@ -1,5 +1,5 @@
-const CACHE_NAME = 'billpro-shell-v1';
-const APP_SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icons/billpro-192.svg'];
+const CACHE_NAME = 'billpro-shell-v2';
+const APP_SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/assets/billpro-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
