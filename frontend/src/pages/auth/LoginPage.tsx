@@ -22,6 +22,8 @@ export function LoginPage() {
   const login = useAuthStore((s) => s.login);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [focusField, setFocusField] = useState<'email' | 'password' | null>(null);
+  const [hoverSubmit, setHoverSubmit] = useState(false);
 
   const {
     register,
@@ -47,6 +49,8 @@ export function LoginPage() {
     <AuthLayout
       title="Sign in to BILLPRO"
       subtitle="Access your businesses, POS terminal, and GST reports."
+      activeTab="login"
+      botState={{ focusField, hoverSubmit, isSubmitting, hasError: Boolean(serverError) }}
       footer={
         <span>
           New to BillPro?{' '}
@@ -75,7 +79,8 @@ export function LoginPage() {
           placeholder="owner@yourbusiness.in"
           leftIcon={<Mail className="h-4 w-4" />}
           error={errors.email?.message}
-          {...register('email')}
+          onFocus={() => setFocusField('email')}
+          {...register('email', { onBlur: () => setFocusField(null) })}
         />
 
         <Input
@@ -95,7 +100,8 @@ export function LoginPage() {
             </button>
           }
           error={errors.password?.message}
-          {...register('password')}
+          onFocus={() => setFocusField('password')}
+          {...register('password', { onBlur: () => setFocusField(null) })}
         />
 
         <div className="flex justify-end">
@@ -104,7 +110,14 @@ export function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" fullWidth size="lg" loading={isSubmitting}>
+        <Button
+          type="submit"
+          fullWidth
+          size="lg"
+          loading={isSubmitting}
+          onMouseEnter={() => setHoverSubmit(true)}
+          onMouseLeave={() => setHoverSubmit(false)}
+        >
           Sign In
         </Button>
       </form>

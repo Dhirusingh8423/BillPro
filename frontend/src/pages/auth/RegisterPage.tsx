@@ -36,6 +36,7 @@ export function RegisterPage() {
   const registerUser = useAuthStore((s) => s.register);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [focusField, setFocusField] = useState<'email' | 'password' | 'text' | null>(null);
 
   const {
     register,
@@ -69,6 +70,8 @@ export function RegisterPage() {
     <AuthLayout
       title="Create your BillPro account"
       subtitle="Set up your owner profile and first business in under a minute."
+      activeTab="register"
+      botState={{ focusField, isSubmitting, hasError: Boolean(serverError) }}
       footer={
         <span>
           Already have an account?{' '}
@@ -109,11 +112,15 @@ export function RegisterPage() {
         <Input
           label="Work Email"
           type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           placeholder="ananya@bandrastores.in"
           leftIcon={<Mail className="h-4 w-4" />}
           required
           error={errors.email?.message}
-          {...register('email')}
+          onFocus={() => setFocusField('email')}
+          {...register('email', { onBlur: () => setFocusField(null) })}
         />
 
         <Input
@@ -134,7 +141,8 @@ export function RegisterPage() {
           }
           required
           error={errors.password?.message}
-          {...register('password')}
+          onFocus={() => setFocusField('password')}
+          {...register('password', { onBlur: () => setFocusField(null) })}
         />
 
         <div className="border-t border-bp-border pt-3.5 space-y-3.5">
