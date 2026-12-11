@@ -5,7 +5,7 @@ import { BillProLogo, Skeleton } from '@/components/ui';
 
 function AuthBootLoader() {
   return (
-    <div className="min-h-screen bg-bp-bg flex flex-col items-center justify-center gap-4 p-6">
+    <div className="min-h-dvh bg-bp-bg flex flex-col items-center justify-center gap-4 p-6">
       <BillProLogo />
       <div className="w-48 space-y-2">
         <Skeleton className="h-2.5 w-full" />
@@ -39,9 +39,7 @@ export function ProtectedRoute({
 }
 
 export function GuestOnlyRoute({ children }: { children: ReactNode }) {
-  const { isBootstrapping, isAuthenticated, activeBusinessId } = useAuthStore();
-
-  if (isBootstrapping) return <AuthBootLoader />;
+  const { isAuthenticated, activeBusinessId } = useAuthStore();
 
   if (isAuthenticated) {
     return <Navigate to={activeBusinessId ? '/' : '/select-business'} replace />;

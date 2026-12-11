@@ -113,7 +113,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     bootstrapSession: async () => {
       try {
-        const res = await api.post('/auth/refresh');
+        const res = await api.post('/auth/refresh', undefined, { timeout: 5000 });
         const { accessToken, user, memberships } = res.data.data as {
           accessToken: string;
           user: AuthUser;
