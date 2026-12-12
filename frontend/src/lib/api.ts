@@ -1,6 +1,10 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api/v1';
+const isVercelHost =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+const API_BASE_URL = isVercelHost
+  ? '/api/v1'
+  : (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api/v1');
 
 let inMemoryAccessToken: string | null = null;
 let activeBusinessIdHeader: string | null = null;
