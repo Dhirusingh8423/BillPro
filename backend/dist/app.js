@@ -18,21 +18,28 @@ export function createApp() {
     app.set('trust proxy', 1);
     // Security headers
     app.use(helmet());
-    // Strict CORS allowlist
-    const allowedOrigins = env.CORS_ORIGIN.split(',')
-        .map((o) => o.trim())
-        .filter(Boolean);
-    app.use(cors({
+    // Strict CORS allowlist (strip trailing slashes so Render env values with `/` still match)
+    const allowedOrigins = Array.from(new Set([
+        ...env.CORS_ORIGIN.split(',')
+            .map((o) => o.trim().replace(/\/+$/, ''))
+            .filter(Boolean),
+        'https://billprooo.vercel.app',
+    ]));
+    const corsOptions = {
         origin(origin, callback) {
-            if (!origin || allowedOrigins.includes(origin)) {
+            const normalized = origin?.replace(/\/+$/, '');
+            if (!normalized || allowedOrigins.includes(normalized)) {
                 callback(null, true);
                 return;
             }
             callback(new Error('Origin not allowed by CORS'));
         },
         credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Business-Id'],
-    }));
+    };
+    app.use(cors(corsOptions));
+    app.options('*', cors(corsOptions));
     app.use(rateLimit({
         windowMs: 15 * 60 * 1000,
         max: env.NODE_ENV === 'test' ? 2000 : 300,

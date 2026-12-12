@@ -22,24 +22,32 @@ export function createApp(): Express {
   // Security headers
   app.use(helmet());
 
-  // Strict CORS allowlist
-  const allowedOrigins = env.CORS_ORIGIN.split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-          callback(null, true);
-          return;
-        }
-        callback(new Error('Origin not allowed by CORS'));
-      },
-      credentials: true,
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Business-Id'],
-    }),
+  // Strict CORS allowlist (strip trailing slashes so Render env values with `/` still match)
+  const allowedOrigins = Array.from(
+    new Set([
+      ...env.CORS_ORIGIN.split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean),
+      'https://billprooo.vercel.app',
+    ]),
   );
+
+  const corsOptions: cors.CorsOptions = {
+    origin(origin, callback) {
+      const normalized = origin?.replace(/\/+$/, '');
+      if (!normalized || allowedOrigins.includes(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('Origin not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Business-Id'],
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   app.use(
     rateLimit({
