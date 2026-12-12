@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { getEnv } from '../config/env.js';
 import { EmailOtp } from '../models/EmailOtp.js';
 import { OtpQuota } from '../models/OtpQuota.js';
@@ -33,34 +34,41 @@ async function dispatchBrevoOtpEmail(params) {
         : params.purpose === 'reset_password'
             ? 'Reset your BillPro password'
             : 'Sign in to your BillPro workspace';
-    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-            accept: 'application/json',
-            'content-type': 'application/json',
-            'api-key': env.BREVO_API_KEY,
-        },
-        body: JSON.stringify({
-            sender: {
-                name: env.BREVO_SENDER_NAME,
-                email: env.BREVO_SENDER_EMAIL,
+    let res;
+    try {
+        res = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            signal: AbortSignal.timeout(10000),
+            headers: {
+                accept: 'application/json',
+                'content-type': 'application/json',
+                'api-key': env.BREVO_API_KEY,
             },
-            to: [{ email: params.toEmail }],
-            subject: `${params.code} is your BillPro verification code`,
-            htmlContent: `
-        <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#F8F7FC;border-radius:16px;">
-          <div style="background:#FFFFFF;padding:28px;border-radius:16px;border:1px solid #EAE7F5;">
-            <h2 style="margin:0 0 8px;color:#191827;font-size:20px;">BILLPRO Verification</h2>
-            <p style="margin:0 0 20px;color:#52506A;font-size:14px;">${purposeLabel}</p>
-            <div style="background:#F5F3FF;border:1px dashed #7C3AED;border-radius:12px;padding:16px;text-align:center;margin-bottom:20px;">
-              <span style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:8px;color:#5B21B6;">${params.code}</span>
+            body: JSON.stringify({
+                sender: {
+                    name: env.BREVO_SENDER_NAME,
+                    email: env.BREVO_SENDER_EMAIL,
+                },
+                to: [{ email: params.toEmail }],
+                subject: `${params.code} is your BillPro verification code`,
+                htmlContent: `
+          <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#F8F7FC;border-radius:16px;">
+            <div style="background:#FFFFFF;padding:28px;border-radius:16px;border:1px solid #EAE7F5;">
+              <h2 style="margin:0 0 8px;color:#191827;font-size:20px;">BILLPRO Verification</h2>
+              <p style="margin:0 0 20px;color:#52506A;font-size:14px;">${purposeLabel}</p>
+              <div style="background:#F5F3FF;border:1px dashed #7C3AED;border-radius:12px;padding:16px;text-align:center;margin-bottom:20px;">
+                <span style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:8px;color:#5B21B6;">${params.code}</span>
+              </div>
+              <p style="margin:0;color:#77758A;font-size:12px;">This code expires in 10 minutes. Never share it with anyone.</p>
             </div>
-            <p style="margin:0;color:#77758A;font-size:12px;">This code expires in 10 minutes. Never share it with anyone.</p>
           </div>
-        </div>
-      `,
-        }),
-    });
+        `,
+            }),
+        });
+    }
+    catch (err) {
+        throw new AppError(`Unable to reach Brevo email service: ${err instanceof Error ? err.message : 'Network error'}`, 502, 'EMAIL_DELIVERY_FAILED');
+    }
     if (!res.ok) {
         const errText = await res.text().catch(() => 'Brevo API error');
         throw new AppError(`Failed to send verification email via Brevo (${res.status}): ${errText}`, 502, 'EMAIL_DELIVERY_FAILED');
@@ -68,6 +76,9 @@ async function dispatchBrevoOtpEmail(params) {
     return { delivered: true };
 }
 export async function sendEmailOtp(params) {
+    if (mongoose.connection.readyState !== 1) {
+        throw new AppError('Database is still connecting. Please try again in a moment.', 503, 'DATABASE_UNAVAILABLE');
+    }
     const email = params.email.trim().toLowerCase();
     const now = new Date();
     const existingQuota = await OtpQuota.findOne({ email });
@@ -127,6 +138,9 @@ export async function sendEmailOtp(params) {
     }
 }
 export async function verifyEmailOtp(params) {
+    if (mongoose.connection.readyState !== 1) {
+        throw new AppError('Database is still connecting. Please try again in a moment.', 503, 'DATABASE_UNAVAILABLE');
+    }
     const email = params.email.trim().toLowerCase();
     const now = new Date();
     const otpDoc = await EmailOtp.findOne({
