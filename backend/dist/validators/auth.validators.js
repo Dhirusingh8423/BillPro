@@ -31,6 +31,7 @@ export const registerSchema = z.object({
         .regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 'Invalid Indian GSTIN format')
         .optional()
         .or(z.literal('')),
+    otpVerificationToken: z.string().trim().min(10).optional(),
 });
 export const loginSchema = z.object({
     email: z.string().trim().email('Valid email is required').toLowerCase(),
@@ -47,6 +48,19 @@ export const resetPasswordSchema = z.object({
         .max(128)
         .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
         .regex(/[0-9]/, 'Password must contain at least one number'),
+});
+export const sendOtpSchema = z.object({
+    email: z.string().trim().email('Valid email is required').toLowerCase(),
+    purpose: z.enum(['register', 'login', 'reset_password']).default('login'),
+});
+export const verifyOtpSchema = z.object({
+    email: z.string().trim().email('Valid email is required').toLowerCase(),
+    purpose: z.enum(['register', 'login', 'reset_password']).default('login'),
+    code: z.string().trim().regex(/^[0-9]{6}$/, 'Enter a valid 6-digit OTP'),
+});
+export const otpLoginSchema = z.object({
+    email: z.string().trim().email('Valid email is required').toLowerCase(),
+    code: z.string().trim().regex(/^[0-9]{6}$/, 'Enter a valid 6-digit OTP'),
 });
 export const createBusinessSchema = z.object({
     name: z.string().trim().min(2, 'Business name is required').max(140),

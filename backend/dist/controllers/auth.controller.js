@@ -1,5 +1,6 @@
 import { getEnv } from '../config/env.js';
-import { getCurrentUserContext, loginUser, registerUser, requestPasswordReset, resetPasswordWithToken, revokeAllUserSessions, revokeRefreshSession, rotateRefreshSession, } from '../services/auth.service.js';
+import { getCurrentUserContext, loginUser, loginWithEmailOtp, registerUser, requestPasswordReset, resetPasswordWithToken, revokeAllUserSessions, revokeRefreshSession, rotateRefreshSession, } from '../services/auth.service.js';
+import { sendEmailOtp, verifyEmailOtp } from '../services/otp.service.js';
 import { UnauthorizedError } from '../utils/errors.js';
 export const REFRESH_COOKIE_NAME = 'billpro_refresh';
 function getRefreshCookieOptions(expiresAt) {
@@ -40,6 +41,48 @@ export async function registerController(req, res, next) {
 export async function loginController(req, res, next) {
     try {
         const result = await loginUser(req.body.email, req.body.password, getMeta(req));
+        res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(result.refreshExpiresAt));
+        res.json({
+            success: true,
+            data: {
+                accessToken: result.accessToken,
+                user: result.user,
+                memberships: result.memberships,
+            },
+        });
+    }
+    catch (err) {
+        next(err);
+    }
+}
+export async function sendOtpController(req, res, next) {
+    try {
+        const result = await sendEmailOtp({
+            email: req.body.email,
+            purpose: req.body.purpose,
+        });
+        res.json({ success: true, data: result });
+    }
+    catch (err) {
+        next(err);
+    }
+}
+export async function verifyOtpController(req, res, next) {
+    try {
+        const result = await verifyEmailOtp({
+            email: req.body.email,
+            purpose: req.body.purpose,
+            code: req.body.code,
+        });
+        res.json({ success: true, data: result });
+    }
+    catch (err) {
+        next(err);
+    }
+}
+export async function otpLoginController(req, res, next) {
+    try {
+        const result = await loginWithEmailOtp(req.body.email, req.body.code, getMeta(req));
         res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(result.refreshExpiresAt));
         res.json({
             success: true,

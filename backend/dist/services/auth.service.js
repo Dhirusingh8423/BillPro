@@ -7,6 +7,7 @@ import { generateSecureToken, hashToken } from '../utils/crypto.js';
 import { BadRequestError, ConflictError, UnauthorizedError } from '../utils/errors.js';
 import { recordAuditLog } from './audit.service.js';
 import { createBusinessForUser, listUserBusinesses } from './business.service.js';
+import { assertOtpVerificationToken, verifyEmailOtp } from './otp.service.js';
 export function issueAccessToken(user) {
     const env = getEnv();
     return jwt.sign({
@@ -40,6 +41,12 @@ export async function registerUser(input, meta) {
         throw new ConflictError('An account with this email already exists');
     }
     const env = getEnv();
+    if (input.otpVerificationToken) {
+        assertOtpVerificationToken(input.otpVerificationToken, input.email, 'register');
+    }
+    else if (env.NODE_ENV === 'production' && env.BREVO_API_KEY) {
+        throw new BadRequestError('Email OTP verification is required before registration');
+    }
     const passwordHash = await bcrypt.hash(input.password, env.BCRYPT_ROUNDS);
     const user = await User.create({
         name: input.name,
@@ -112,6 +119,43 @@ export async function loginUser(email, password, meta) {
         userId: user._id.toString(),
         businessId: memberships[0]?.businessId ?? null,
         action: 'auth.logged_in',
+        resourceType: 'User',
+        resourceId: user._id.toString(),
+        ipAddress: meta?.ipAddress,
+        userAgent: meta?.userAgent,
+    });
+    return {
+        accessToken,
+        refreshToken: refresh.rawToken,
+        refreshExpiresAt: refresh.expiresAt,
+        user: {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            phone: user.phone ?? null,
+            isSuperAdmin: user.isSuperAdmin,
+        },
+        memberships,
+    };
+}
+export async function loginWithEmailOtp(email, code, meta) {
+    await verifyEmailOtp({ email, purpose: 'login', code });
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+        throw new UnauthorizedError('No account found for this email', 'INVALID_CREDENTIALS');
+    }
+    if (user.status !== 'active') {
+        throw new UnauthorizedError('Account is suspended', 'ACCOUNT_SUSPENDED');
+    }
+    user.lastLoginAt = new Date();
+    await user.save();
+    const accessToken = issueAccessToken(user);
+    const refresh = await createRefreshSession(user._id.toString(), meta);
+    const memberships = await listUserBusinesses(user._id.toString());
+    await recordAuditLog({
+        userId: user._id.toString(),
+        businessId: memberships[0]?.businessId ?? null,
+        action: 'auth.logged_in_otp',
         resourceType: 'User',
         resourceId: user._id.toString(),
         ipAddress: meta?.ipAddress,

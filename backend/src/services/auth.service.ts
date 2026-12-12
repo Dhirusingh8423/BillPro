@@ -8,6 +8,7 @@ import { generateSecureToken, hashToken } from '../utils/crypto.js';
 import { BadRequestError, ConflictError, UnauthorizedError } from '../utils/errors.js';
 import { recordAuditLog } from './audit.service.js';
 import { createBusinessForUser, listUserBusinesses } from './business.service.js';
+import { assertOtpVerificationToken, verifyEmailOtp } from './otp.service.js';
 
 export interface RequestMeta {
   ipAddress?: string;
@@ -57,6 +58,7 @@ export interface RegisterInput {
   businessName: string;
   businessType: BusinessCategory;
   gstin?: string;
+  otpVerificationToken?: string;
 }
 
 export async function registerUser(input: RegisterInput, meta?: RequestMeta) {
@@ -66,6 +68,12 @@ export async function registerUser(input: RegisterInput, meta?: RequestMeta) {
   }
 
   const env = getEnv();
+  if (input.otpVerificationToken) {
+    assertOtpVerificationToken(input.otpVerificationToken, input.email, 'register');
+  } else if (env.NODE_ENV === 'production' && env.BREVO_API_KEY) {
+    throw new BadRequestError('Email OTP verification is required before registration');
+  }
+
   const passwordHash = await bcrypt.hash(input.password, env.BCRYPT_ROUNDS);
 
   const user = await User.create({
@@ -148,6 +156,49 @@ export async function loginUser(email: string, password: string, meta?: RequestM
     userId: user._id.toString(),
     businessId: memberships[0]?.businessId ?? null,
     action: 'auth.logged_in',
+    resourceType: 'User',
+    resourceId: user._id.toString(),
+    ipAddress: meta?.ipAddress,
+    userAgent: meta?.userAgent,
+  });
+
+  return {
+    accessToken,
+    refreshToken: refresh.rawToken,
+    refreshExpiresAt: refresh.expiresAt,
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      phone: user.phone ?? null,
+      isSuperAdmin: user.isSuperAdmin,
+    },
+    memberships,
+  };
+}
+
+export async function loginWithEmailOtp(email: string, code: string, meta?: RequestMeta) {
+  await verifyEmailOtp({ email, purpose: 'login', code });
+
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    throw new UnauthorizedError('No account found for this email', 'INVALID_CREDENTIALS');
+  }
+  if (user.status !== 'active') {
+    throw new UnauthorizedError('Account is suspended', 'ACCOUNT_SUSPENDED');
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+
+  const accessToken = issueAccessToken(user);
+  const refresh = await createRefreshSession(user._id.toString(), meta);
+  const memberships = await listUserBusinesses(user._id.toString());
+
+  await recordAuditLog({
+    userId: user._id.toString(),
+    businessId: memberships[0]?.businessId ?? null,
+    action: 'auth.logged_in_otp',
     resourceType: 'User',
     resourceId: user._id.toString(),
     ipAddress: meta?.ipAddress,

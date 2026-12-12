@@ -29,6 +29,9 @@ This guide covers deploying **BillPro** across **MongoDB Atlas** (database), **R
 | `CORS_ORIGIN` | Yes | `http://localhost:5173` | Comma-separated allowed frontend origins (e.g. `https://app.billpro.in`) |
 | `COOKIE_DOMAIN` | Optional | Empty | Set to shared parent domain if frontend & API share a root domain (e.g. `.billpro.in`) |
 | `BCRYPT_ROUNDS` | No | `12` | Bcrypt password hashing cost factor |
+| `BREVO_API_KEY` | Yes for live OTP | Empty | Brevo v3 Transactional Email API key (`x-api-key`) for 6-digit email OTP verification |
+| `BREVO_SENDER_EMAIL` | No | `noreply@billpro.in` | Verified sender email configured in Brevo |
+| `BREVO_SENDER_NAME` | No | `BILLPRO` | Sender display name in OTP emails |
 
 > **Security Enforcement**: `backend/src/config/env.ts` validates all variables with Zod at startup and **refuses to boot** in `NODE_ENV=production` if `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, or `BILLING_WEBHOOK_SECRET` still use development defaults.
 

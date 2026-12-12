@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Building2, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
+import { Building2, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, Phone, User } from 'lucide-react';
 import { Button, Input, Select, toast } from '@/components/ui';
-import { getApiErrorMessage } from '@/lib/api';
+import { api, getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
@@ -38,17 +38,90 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [focusField, setFocusField] = useState<'email' | 'password' | 'text' | null>(null);
 
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpToken, setOtpToken] = useState<string | null>(null);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [remainingOtps, setRemainingOtps] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
+
   const {
     register,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: { businessType: 'retail' },
   });
 
+  const handleSendRegOtp = async () => {
+    const valid = await trigger('email');
+    if (!valid) return;
+    setServerError(null);
+    setSendingOtp(true);
+    try {
+      const res = await api.post('/auth/otp/send', {
+        email: getValues('email'),
+        purpose: 'register',
+      });
+      const data = res.data?.data as {
+        cooldownSeconds?: number;
+        remainingOtps?: number;
+        devPreviewCode?: string;
+      };
+      setOtpSent(true);
+      setOtpToken(null);
+      setCooldown(data?.cooldownSeconds ?? 45);
+      setRemainingOtps(typeof data?.remainingOtps === 'number' ? data.remainingOtps : null);
+      if (data?.devPreviewCode) {
+        toast(`Dev OTP: ${data.devPreviewCode}`, { variant: 'info' });
+      } else {
+        toast('Verification OTP sent to your email', { variant: 'success' });
+      }
+    } catch (err) {
+      setServerError(getApiErrorMessage(err, 'Unable to send verification OTP'));
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyRegOtp = async () => {
+    if (!/^[0-9]{6}$/.test(otpCode.trim())) {
+      setServerError('Enter the 6-digit OTP code');
+      return;
+    }
+    setServerError(null);
+    setVerifyingOtp(true);
+    try {
+      const res = await api.post('/auth/otp/verify', {
+        email: getValues('email'),
+        purpose: 'register',
+        code: otpCode.trim(),
+      });
+      setOtpToken(res.data.data.verificationToken as string);
+      toast('Email verified successfully', { variant: 'success' });
+    } catch (err) {
+      setServerError(getApiErrorMessage(err, 'OTP verification failed'));
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
   const onSubmit = async (values: RegisterForm) => {
     setServerError(null);
+    if (!otpToken) {
+      setServerError('Please verify your email with the 6-digit OTP first');
+      return;
+    }
     try {
       await registerUser({
         name: values.name,
@@ -58,6 +131,7 @@ export function RegisterPage() {
         businessName: values.businessName,
         businessType: values.businessType,
         gstin: values.gstin || undefined,
+        otpVerificationToken: otpToken,
       });
       toast('Business workspace created', { variant: 'success' });
       navigate('/', { replace: true });
@@ -120,8 +194,64 @@ export function RegisterPage() {
           required
           error={errors.email?.message}
           onFocus={() => setFocusField('email')}
-          {...register('email', { onBlur: () => setFocusField(null) })}
+          {...register('email', {
+            onBlur: () => setFocusField(null),
+            onChange: () => {
+              if (otpToken) setOtpToken(null);
+            },
+          })}
         />
+
+        <div className="rounded-2xl border border-bp-border bg-bp-surface-subtle/60 p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {otpToken ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-bp-success">
+                <CheckCircle2 className="h-4 w-4" />
+                Email verified via OTP
+              </span>
+            ) : (
+              <Button
+                type="button"
+                variant="soft"
+                size="sm"
+                loading={sendingOtp}
+                disabled={cooldown > 0 || remainingOtps === 0}
+                onClick={() => void handleSendRegOtp()}
+              >
+                {cooldown > 0 ? `Resend in ${cooldown}s` : otpSent ? 'Resend OTP' : 'Send Email OTP'}
+              </Button>
+            )}
+            {remainingOtps !== null && !otpToken && (
+              <span className="text-[11px] font-medium text-bp-text-secondary">
+                {remainingOtps} OTP{remainingOtps === 1 ? '' : 's'} left
+              </span>
+            )}
+          </div>
+
+          {otpSent && !otpToken && (
+            <div className="flex items-end gap-2">
+              <div className="flex-1 min-w-0">
+                <Input
+                  label="6-Digit OTP"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="123456"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  leftIcon={<KeyRound className="h-4 w-4" />}
+                />
+              </div>
+              <Button
+                type="button"
+                size="md"
+                loading={verifyingOtp}
+                onClick={() => void handleVerifyRegOtp()}
+              >
+                Verify
+              </Button>
+            </div>
+          )}
+        </div>
 
         <Input
           label="Password"

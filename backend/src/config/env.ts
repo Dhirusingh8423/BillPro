@@ -18,6 +18,9 @@ const envSchema = z.object({
     .string()
     .min(16)
     .default('billpro_dev_webhook_secret_change_in_prod'),
+  BREVO_API_KEY: z.string().optional().default(''),
+  BREVO_SENDER_EMAIL: z.string().email().optional().default('noreply@billpro.in'),
+  BREVO_SENDER_NAME: z.string().optional().default('BILLPRO'),
 }).superRefine((val, ctx) => {
   if (
     val.NODE_ENV === 'production' &&

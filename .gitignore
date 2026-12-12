@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Environment files (keep .env.example)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

@@ -29,6 +29,22 @@ export const api = axios.create({
   },
 });
 
+// Deduplicate simultaneous identical GET requests to prevent redundant API calls
+const inflightGets = new Map<string, Promise<unknown>>();
+const rawGet = api.get.bind(api);
+api.get = ((url: string, config?: Parameters<typeof rawGet>[1]) => {
+  const key = `${url}?${JSON.stringify(config?.params ?? {})}`;
+  const existing = inflightGets.get(key);
+  if (existing) {
+    return existing as ReturnType<typeof rawGet>;
+  }
+  const req = rawGet(url, config).finally(() => {
+    inflightGets.delete(key);
+  });
+  inflightGets.set(key, req);
+  return req;
+}) as typeof api.get;
+
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (inMemoryAccessToken) {
     config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;

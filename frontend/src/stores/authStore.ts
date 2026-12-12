@@ -45,6 +45,7 @@ interface AuthState {
   isAuthenticated: boolean;
   bootstrapSession: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
+  loginWithOtp: (email: string, code: string) => Promise<void>;
   register: (payload: {
     name: string;
     email: string;
@@ -53,6 +54,7 @@ interface AuthState {
     businessName: string;
     businessType: string;
     gstin?: string;
+    otpVerificationToken?: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
   switchBusiness: (businessId: string) => Promise<void>;
@@ -71,6 +73,9 @@ function pickDefaultBusinessId(memberships: BusinessMembership[]): string | null
   const def = memberships.find((m) => m.isDefault) ?? memberships[0];
   return def ? def.businessId : null;
 }
+
+let bootstrapPromise: Promise<void> | null = null;
+let lastBranchesBusinessId: string | null = null;
 
 export const useAuthStore = create<AuthState>((set, get) => {
   const clearAuth = () => {
@@ -102,9 +107,13 @@ export const useAuthStore = create<AuthState>((set, get) => {
     setActiveBranchId: (branchId) => set({ activeBranchId: branchId }),
 
     fetchBranches: async (businessId) => {
+      if (lastBranchesBusinessId === businessId && get().branches.length > 0) {
+        return;
+      }
       try {
         const res = await api.get(`/businesses/${businessId}/branches`);
         const branches = (res.data?.data?.branches ?? []) as BusinessBranch[];
+        lastBranchesBusinessId = businessId;
         set({ branches, activeBranchId: 'all' });
       } catch {
         set({ branches: [], activeBranchId: 'all' });
@@ -112,33 +121,61 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     bootstrapSession: async () => {
-      try {
-        const res = await api.post('/auth/refresh', undefined, { timeout: 5000 });
-        const { accessToken, user, memberships } = res.data.data as {
-          accessToken: string;
-          user: AuthUser;
-          memberships: BusinessMembership[];
-        };
-        const activeId = pickDefaultBusinessId(memberships);
-        setApiAccessToken(accessToken);
-        setApiBusinessId(activeId);
-        set({
-          user,
-          memberships,
-          activeBusinessId: activeId,
-          isAuthenticated: true,
-          isBootstrapping: false,
-        });
-        if (activeId) {
-          await get().fetchBranches(activeId);
+      if (bootstrapPromise) return bootstrapPromise;
+      bootstrapPromise = (async () => {
+        try {
+          const res = await api.post('/auth/refresh', undefined, { timeout: 5000 });
+          const { accessToken, user, memberships } = res.data.data as {
+            accessToken: string;
+            user: AuthUser;
+            memberships: BusinessMembership[];
+          };
+          const activeId = pickDefaultBusinessId(memberships);
+          setApiAccessToken(accessToken);
+          setApiBusinessId(activeId);
+          set({
+            user,
+            memberships,
+            activeBusinessId: activeId,
+            isAuthenticated: true,
+            isBootstrapping: false,
+          });
+          if (activeId) {
+            await get().fetchBranches(activeId);
+          }
+        } catch {
+          clearAuth();
+        } finally {
+          bootstrapPromise = null;
         }
-      } catch {
-        clearAuth();
-      }
+      })();
+      return bootstrapPromise;
     },
 
     login: async (email, password) => {
       const res = await api.post('/auth/login', { email, password });
+      const { accessToken, user, memberships } = res.data.data as {
+        accessToken: string;
+        user: AuthUser;
+        memberships: BusinessMembership[];
+      };
+      const activeId = pickDefaultBusinessId(memberships);
+      setApiAccessToken(accessToken);
+      setApiBusinessId(activeId);
+      set({
+        user,
+        memberships,
+        activeBusinessId: activeId,
+        isAuthenticated: true,
+        isBootstrapping: false,
+      });
+      if (activeId) {
+        await get().fetchBranches(activeId);
+      }
+    },
+
+    loginWithOtp: async (email, code) => {
+      const res = await api.post('/auth/otp/login', { email, code });
       const { accessToken, user, memberships } = res.data.data as {
         accessToken: string;
         user: AuthUser;
