@@ -87,6 +87,12 @@ export function PurchasesPage() {
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search), 350);
+    return () => clearTimeout(id);
+  }, [search]);
   const [selected, setSelected] = useState<PurchaseRecord | null>(null);
 
   // Create Purchase Modal
@@ -119,7 +125,7 @@ export function PurchasesPage() {
         api.get(`/businesses/${activeBusinessId}/purchases`, {
           params: {
             ...(typeFilter !== 'All' ? { purchaseType: typeFilter } : {}),
-            ...(search.trim() ? { search: search.trim() } : {}),
+            ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
           },
         }),
         api.get(`/businesses/${activeBusinessId}/purchases/analytics`),
@@ -146,7 +152,7 @@ export function PurchasesPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeBusinessId, typeFilter, search]);
+  }, [activeBusinessId, typeFilter, debouncedSearch]);
 
   useEffect(() => {
     void loadData();

@@ -76,9 +76,29 @@ function pickDefaultBusinessId(memberships: BusinessMembership[]): string | null
 
 let bootstrapPromise: Promise<void> | null = null;
 let lastBranchesBusinessId: string | null = null;
+const SESSION_HINT_KEY = 'bp_session_hint';
+
+function setSessionHint(active: boolean) {
+  try {
+    if (active) localStorage.setItem(SESSION_HINT_KEY, '1');
+    else localStorage.removeItem(SESSION_HINT_KEY);
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function hasSessionHint(): boolean {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
 
 export const useAuthStore = create<AuthState>((set, get) => {
   const clearAuth = () => {
+    setSessionHint(false);
+    lastBranchesBusinessId = null;
     setApiAccessToken(null);
     setApiBusinessId(null);
     set({
@@ -121,6 +141,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     bootstrapSession: async () => {
+      if (!hasSessionHint()) {
+        clearAuth();
+        return;
+      }
       if (bootstrapPromise) return bootstrapPromise;
       bootstrapPromise = (async () => {
         try {
@@ -131,6 +155,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
             memberships: BusinessMembership[];
           };
           const activeId = pickDefaultBusinessId(memberships);
+          setSessionHint(true);
           setApiAccessToken(accessToken);
           setApiBusinessId(activeId);
           set({
@@ -160,6 +185,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         memberships: BusinessMembership[];
       };
       const activeId = pickDefaultBusinessId(memberships);
+      setSessionHint(true);
       setApiAccessToken(accessToken);
       setApiBusinessId(activeId);
       set({
@@ -182,6 +208,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         memberships: BusinessMembership[];
       };
       const activeId = pickDefaultBusinessId(memberships);
+      setSessionHint(true);
       setApiAccessToken(accessToken);
       setApiBusinessId(activeId);
       set({
@@ -204,6 +231,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         memberships: BusinessMembership[];
       };
       const activeId = pickDefaultBusinessId(memberships);
+      setSessionHint(true);
       setApiAccessToken(accessToken);
       setApiBusinessId(activeId);
       set({

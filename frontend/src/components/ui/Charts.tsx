@@ -27,12 +27,12 @@ export function RevenueAreaChart({ data }: { data: RevenuePoint[] }) {
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
           <defs>
             <linearGradient id="bpRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.32} />
-              <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.34} />
+              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="bpExpenseGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#16A34A" stopOpacity={0.22} />
-              <stop offset="95%" stopColor="#16A34A" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.26} />
+              <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--bp-border)" />
@@ -51,7 +51,7 @@ export function RevenueAreaChart({ data }: { data: RevenuePoint[] }) {
           <Tooltip
             contentStyle={{
               backgroundColor: 'var(--bp-surface)',
-              borderColor: 'var(--bp-border)',
+              borderColor: 'var(--bp-border-strong)',
               borderRadius: '14px',
               boxShadow: 'var(--bp-shadow-md)',
               fontSize: '12px',
@@ -65,14 +65,14 @@ export function RevenueAreaChart({ data }: { data: RevenuePoint[] }) {
           <Area
             type="monotone"
             dataKey="revenuePaise"
-            stroke="#7C3AED"
+            stroke="#3B82F6"
             strokeWidth={2.5}
             fill="url(#bpRevenueGrad)"
           />
           <Area
             type="monotone"
             dataKey="expensesPaise"
-            stroke="#16A34A"
+            stroke="#06B6D4"
             strokeWidth={2}
             fill="url(#bpExpenseGrad)"
           />

@@ -16,15 +16,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-bp-primary text-white hover:bg-bp-primary-dark shadow-[0_6px_16px_-4px_rgba(124,58,237,0.42)] active:translate-y-[0.5px]',
+    'bp-btn-shine bg-gradient-to-b from-[#3B82F6] to-[#2563EB] dark:from-[#3B82F6] dark:to-[#1D4ED8] text-white hover:brightness-110 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_24px_-6px_rgba(37,99,235,0.45)] active:scale-[0.985]',
   secondary:
-    'bg-bp-surface-subtle text-bp-text hover:bg-bp-border border border-bp-border',
+    'bg-bp-surface-subtle/90 text-bp-text hover:bg-bp-border border border-bp-border shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]',
   outline:
-    'bg-transparent text-bp-text border border-bp-border-strong hover:bg-bp-surface-subtle',
-  ghost: 'bg-transparent text-bp-text-secondary hover:text-bp-text hover:bg-bp-surface-subtle',
+    'bg-transparent text-bp-text border border-bp-border-strong hover:bg-bp-surface-subtle/80',
+  ghost: 'bg-transparent text-bp-text-secondary hover:text-bp-text hover:bg-bp-surface-subtle/80',
   danger:
-    'bg-bp-danger text-white hover:opacity-90 shadow-[0_6px_16px_-4px_rgba(220,38,38,0.35)]',
-  soft: 'bg-bp-primary-light text-bp-primary-dark dark:text-bp-primary hover:opacity-90',
+    'bg-gradient-to-b from-[#EF4444] to-[#DC2626] text-white hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_18px_-4px_rgba(220,38,38,0.38)]',
+  soft: 'bg-bp-primary-light text-bp-primary-dark dark:text-bp-primary hover:brightness-95 border border-bp-primary/15',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

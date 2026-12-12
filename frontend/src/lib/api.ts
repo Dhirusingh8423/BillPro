@@ -16,6 +16,9 @@ export function setApiAccessToken(token: string | null) {
 }
 
 export function setApiBusinessId(businessId: string | null) {
+  if (activeBusinessIdHeader !== businessId) {
+    getCache.clear();
+  }
   activeBusinessIdHeader = businessId;
 }
 
@@ -33,18 +36,34 @@ export const api = axios.create({
   },
 });
 
-// Deduplicate simultaneous identical GET requests to prevent redundant API calls
+// Deduplicate concurrent GETs and cache GET responses briefly (10s) to cut backend load
+const GET_CACHE_TTL_MS = 10_000;
 const inflightGets = new Map<string, Promise<unknown>>();
+const getCache = new Map<string, { expiresAt: number; response: unknown }>();
 const rawGet = api.get.bind(api);
+
+export function clearApiCache() {
+  getCache.clear();
+}
+
 api.get = ((url: string, config?: Parameters<typeof rawGet>[1]) => {
-  const key = `${url}?${JSON.stringify(config?.params ?? {})}`;
+  const key = `${activeBusinessIdHeader ?? ''}:${url}?${JSON.stringify(config?.params ?? {})}`;
+  const cached = getCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.response) as ReturnType<typeof rawGet>;
+  }
   const existing = inflightGets.get(key);
   if (existing) {
     return existing as ReturnType<typeof rawGet>;
   }
-  const req = rawGet(url, config).finally(() => {
-    inflightGets.delete(key);
-  });
+  const req = rawGet(url, config)
+    .then((res) => {
+      getCache.set(key, { expiresAt: Date.now() + GET_CACHE_TTL_MS, response: res });
+      return res;
+    })
+    .finally(() => {
+      inflightGets.delete(key);
+    });
   inflightGets.set(key, req);
   return req;
 }) as typeof api.get;
@@ -64,7 +83,13 @@ interface RetryConfig extends InternalAxiosRequestConfig {
 }
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const method = response.config.method?.toLowerCase();
+    if (method && method !== 'get' && !response.config.url?.includes('/auth/refresh')) {
+      getCache.clear();
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const original = error.config as RetryConfig | undefined;
     if (!original || original._retry) {

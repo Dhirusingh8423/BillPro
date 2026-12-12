@@ -179,8 +179,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       cn(
                         'flex items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] font-semibold transition-all',
                         isActive
-                          ? 'bg-bp-primary text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.4)]'
-                          : 'text-bp-text-secondary hover:bg-bp-surface-subtle hover:text-bp-text',
+                          ? 'bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-4px_rgba(37,99,235,0.42)]'
+                          : 'text-bp-text-secondary hover:bg-bp-surface-subtle/80 hover:text-bp-text',
                       )
                     }
                   >
@@ -196,9 +196,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-bp-bg text-bp-text flex flex-col md:flex-row overflow-x-clip">
+    <div className="min-h-dvh bg-bp-bg bp-ambient-canvas text-bp-text flex flex-col md:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-bp-border bg-bp-surface z-30">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-bp-border bp-glass z-30">
         <div className="flex h-16 items-center justify-between px-5 border-b border-bp-border shrink-0">
           <BillProLogo />
         </div>
@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 md:pl-64 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 sm:gap-3 border-b border-bp-border bg-bp-surface/85 px-3 sm:px-6 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 sm:gap-3 border-b border-bp-border bp-glass px-3 sm:px-6">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <IconButton
               variant="ghost"
@@ -496,7 +496,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden items-center justify-around border-t border-bp-border bg-bp-surface/95 px-1 sm:px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur-md"
+        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden items-center justify-around border-t border-bp-border bp-glass px-1 sm:px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
       >
         {mobileBottomItems.map((item) => {
           const Icon = item.icon;

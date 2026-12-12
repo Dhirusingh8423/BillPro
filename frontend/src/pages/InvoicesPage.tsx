@@ -64,7 +64,13 @@ export function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search), 350);
+    return () => clearTimeout(id);
+  }, [search]);
   const [typeFilter, setTypeFilter] = useState('All');
   const [selected, setSelected] = useState<InvoiceRecord | null>(null);
   const [printOpen, setPrintOpen] = useState(false);
@@ -105,7 +111,7 @@ export function InvoicesPage() {
           params: {
             ...(statusFilter !== 'All' ? { status: statusFilter } : {}),
             ...(typeFilter !== 'All' ? { invoiceType: typeFilter } : {}),
-            ...(search.trim() ? { search: search.trim() } : {}),
+            ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
           },
         }),
         api.get(`/businesses/${activeBusinessId}/customers`),
@@ -117,7 +123,7 @@ export function InvoicesPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeBusinessId, statusFilter, typeFilter, search]);
+  }, [activeBusinessId, statusFilter, typeFilter, debouncedSearch]);
 
   useEffect(() => {
     void loadInvoices();

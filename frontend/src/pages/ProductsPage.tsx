@@ -66,6 +66,12 @@ export function ProductsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search), 350);
+    return () => clearTimeout(id);
+  }, [search]);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [lowStockOnly, setLowStockOnly] = useState(false);
 
@@ -108,7 +114,7 @@ export function ProductsPage() {
           params: {
             ...(categoryFilter !== 'All' ? { category: categoryFilter } : {}),
             ...(lowStockOnly ? { lowStockOnly: 'true' } : {}),
-            ...(search.trim() ? { search: search.trim() } : {}),
+            ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
           },
         }),
         api.get(`/businesses/${activeBusinessId}/categories`),
@@ -120,7 +126,7 @@ export function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeBusinessId, categoryFilter, lowStockOnly, search]);
+  }, [activeBusinessId, categoryFilter, lowStockOnly, debouncedSearch]);
 
   useEffect(() => {
     void loadData();

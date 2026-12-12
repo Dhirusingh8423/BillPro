@@ -24,21 +24,21 @@ export function AuthLayout({
   const { mode, toggleMode } = useThemeStore();
 
   return (
-    <div className="min-h-dvh bg-bp-bg text-bp-text grid lg:grid-cols-12 overflow-x-clip">
+    <div className="min-h-dvh bg-bp-bg bp-ambient-canvas text-bp-text grid lg:grid-cols-12 overflow-x-clip">
       {/* Left Brand Showcase (Desktop) */}
       <div
-        className="hidden lg:flex lg:col-span-6 flex-col justify-between p-10 xl:p-12 text-white relative overflow-hidden"
+        className="hidden lg:flex lg:col-span-6 flex-col justify-between p-10 xl:p-12 text-white relative overflow-hidden border-r border-white/10"
         style={{
-          background: 'linear-gradient(155deg, #7C3AED 0%, #5B21B6 58%, #2E1065 100%)',
+          background: 'linear-gradient(155deg, #070B14 0%, #0F172A 48%, #172554 100%)',
         }}
       >
         <div
           aria-hidden="true"
-          className="bp-orb-drift pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/15 bg-white/5"
+          className="bp-orb-drift pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="bp-orb-drift-reverse pointer-events-none absolute -left-20 -bottom-24 h-72 w-72 rounded-full border border-white/10 bg-white/[0.04]"
+          className="bp-orb-drift-reverse pointer-events-none absolute -left-20 -bottom-24 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
         />
 
         <div className="relative z-10 flex items-center gap-3">
@@ -66,10 +66,10 @@ export function AuthLayout({
             hasError={botState?.hasError}
           />
           <div className="space-y-2 text-center">
-            <h2 className="font-display text-2xl xl:text-3xl font-extrabold leading-tight tracking-tight">
+            <h2 className="font-display text-2xl xl:text-3xl font-extrabold leading-tight tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent">
               Simplify Your Business Billing
             </h2>
-            <p className="text-xs sm:text-sm leading-relaxed text-purple-100/85 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-300 max-w-md mx-auto">
               Manage outlets, warehouses, GST invoices, and real-time cashflow from one bank-grade workspace.
             </p>
           </div>
@@ -117,7 +117,7 @@ export function AuthLayout({
             <p className="mt-1.5 text-sm text-bp-text-secondary">{subtitle}</p>
           </div>
 
-          <div className="bp-animate-in rounded-[20px] sm:rounded-[24px] border border-bp-border bg-bp-surface p-5 sm:p-7 shadow-[var(--bp-shadow-md)]">
+          <div className="bp-animate-in bp-glass rounded-[20px] sm:rounded-[24px] border border-bp-border p-5 sm:p-7 shadow-[var(--bp-shadow-md)]">
             {children}
           </div>
 

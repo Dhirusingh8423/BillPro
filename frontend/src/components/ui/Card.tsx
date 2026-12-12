@@ -18,8 +18,8 @@ export function Card({ padding = 'md', interactive = false, className, children,
   return (
     <div
       className={cn(
-        'rounded-[20px] border border-bp-border bg-bp-surface shadow-[var(--bp-shadow-sm)] transition-all duration-150',
-        interactive && 'hover:border-bp-border-strong hover:shadow-[var(--bp-shadow-md)] cursor-pointer',
+        'rounded-[18px] border border-bp-border bg-bp-surface/95 backdrop-blur-sm shadow-[var(--bp-shadow-sm)] transition-all duration-200',
+        interactive && 'hover:-translate-y-0.5 hover:border-bp-border-strong hover:shadow-[var(--bp-shadow-md)] cursor-pointer',
         paddingMap[padding],
         className,
       )}
@@ -74,11 +74,11 @@ export function StatCard({
   className,
 }: StatCardProps) {
   return (
-    <Card className={cn('flex flex-col justify-between gap-3', className)}>
+    <Card className={cn('group flex flex-col justify-between gap-3 hover:border-bp-border-strong hover:shadow-[var(--bp-shadow-md)]', className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-bp-text-secondary">{title}</span>
         {icon && (
-          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-bp-primary-light text-bp-primary">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-bp-primary/15 bg-bp-primary-light text-bp-primary transition-transform duration-200 group-hover:scale-105">
             {icon}
           </div>
         )}
@@ -133,19 +133,19 @@ export function FintechHeroCard({
 }: FintechHeroCardProps) {
   return (
     <div
-      className="relative overflow-hidden rounded-[24px] p-6 text-white shadow-[var(--bp-shadow-hero)]"
+      className="relative overflow-hidden rounded-[22px] border border-white/15 p-6 text-white shadow-[var(--bp-shadow-hero)]"
       style={{
-        background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 58%, #3B1282 100%)',
+        background: 'linear-gradient(135deg, #0B1221 0%, #172554 52%, #0F172A 100%)',
       }}
     >
-      {/* Subtle fintech geometric arcs */}
+      {/* Subtle fintech ambient lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full border border-white/15 bg-white/5"
+        className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-cyan-400/15 blur-2xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 right-10 h-44 w-44 rounded-full border border-white/10 bg-white/[0.04]"
+        className="pointer-events-none absolute -bottom-20 right-10 h-44 w-44 rounded-full bg-blue-500/20 blur-2xl"
       />
 
       <div className="relative z-10 flex flex-col gap-5">
